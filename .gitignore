@@ -1,0 +1,5 @@
+__pycache__/
+*.py[cod]
+phone-shop-content/output/*.xlsx
+phone-shop-content/*.xlsx
+.DS_Store
