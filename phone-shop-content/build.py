@@ -366,5 +366,5 @@ for b in range(6):
         s.column_dimensions[col].width = w
     s.freeze_panes = "A3"
 
-wb.save("/home/claude/work/content_plan_dec2569.xlsx")
+wb.save("content_plan_dec2569.xlsx")
 print("saved")

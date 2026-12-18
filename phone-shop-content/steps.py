@@ -1,5 +1,5 @@
 import json, sys
-DATA = json.load(open('/home/claude/work/gs_rows.json'))
+DATA = json.load(open('gs_rows.json'))
 FIX = {
  "หูฟังบลูทูธไม่เชื่อม": "ปิด–เปิดบลูทูธ → กด 'ลืมอุปกรณ์' แล้วจับคู่ใหม่ → ชาร์จหูฟังและรีสตาร์ทมือถือ",
  "มีแอปแปลก ๆ ติดตั้งเอง": "เปิดรายการแอป หาแอปที่ไม่รู้จัก → ลบแอปนั้น (Android ให้ปิดสิทธิ์ผู้ดูแลระบบ/การช่วยเหลือพิเศษก่อน; iPhone เช็ก ตั้งค่า > ทั่วไป > VPN และการจัดการอุปกรณ์) → ถ้าเคยกดลิงก์แปลก ให้เปลี่ยนรหัสแอปธนาคารและอีเมล",
@@ -90,5 +90,5 @@ def steps(fmt, cat, topic, how):
 out = {}
 for b, rows in DATA.items():
     out[b] = [[steps(*r)] for r in rows]
-json.dump(out, open('/home/claude/work/gs_steps.json','w'), ensure_ascii=False)
+json.dump(out, open('gs_steps.json','w'), ensure_ascii=False)
 print(out["สาขา 1"][1][0]); print(); print(out["สาขา 1"][0][0])
