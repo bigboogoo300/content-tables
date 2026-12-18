@@ -24,9 +24,11 @@
     │   ├── safe_update_2026_12_from_d18/ # ชุด writeCells เฉพาะ D:G (18–31 ธ.ค.) ไม่ทับ H:K
     │   └── safe_update_2027_01_from_d1/  # ชุด writeCells เฉพาะ D:G (1–31 ม.ค. 2570)
     └── (สคริปต์เดิมเก็บไว้อ้างอิง: build.py, build_nov.py, newtopics.py, steps.py, fmt.py, nt.json, w0..w5.json)
-└── phone-shop-community/                 # ชุดงานแยก: การตลาดปฏิสัมพันธ์กับชุมชน 6 สาขา (10:00 & 15:00)
-    ├── generate_community_plan.py        # สคริปต์สร้างตารางชุมชน 9 แท็บ (โครงสร้าง A:K เดียวกัน)
-    ├── community_data.py                 # คลังไอเดียชุมชน 6 เสาหลัก + ฮุก + คำถามชวนคอมเมนต์ + ขั้นตอน 5 ข้อ
+└── phone-shop-community/                 # ชุดงานแยก: การตลาดปฏิสัมพันธ์กับชุมชน 6 สาขาจริง (เลย–หนองบัวลำภู)
+    ├── generate_hyperlocal_plan.py       # สคริปต์สร้างตารางข่าวพื้นที่+ร้านเพื่อนบ้าน+อีเวนต์จริง (3–4 โพสต์/วัน/สาขา)
+    ├── hyperlocal_data.py                # ข่าวสารและอีเวนต์จริง จ.เลย–หนองบัวลำภู + คลังร้านเพื่อนบ้าน/วัด/รร.ทั้ง 6 สาขา
+    ├── generate_community_plan.py        # สคริปต์สร้างตารางชุมชนมาตรฐาน (10:00 & 15:00)
+    ├── community_data.py                 # คลังไอเดียชุมชน 6 เสาหลัก
     ├── config/
     │   └── community_special_days.json   # วันพิเศษชุมชน (ปีใหม่, วันเด็ก, วันครู, ฝากร้าน, ก่อนตรุษจีน)
     └── output/                           # ประวัติกันซ้ำและชุด safe-update รายวัน
@@ -55,21 +57,18 @@ python3 phone-shop-content/generate_plan.py \
   --out phone-shop-content/output/content_plan_feb2570.xlsx
 ```
 
-### 2. สร้างตารางการตลาดปฏิสัมพันธ์กับชุมชน (ชุดงานแยกคู่ขนาน)
-ใช้ไฟล์รายชื่อสาขาเดียวกัน (`phone-shop-content/config/branches.json`) จัดเวลาเป็น `10:00` (รูป/โพล) และ `15:00` (วิดีโอ/ลงพื้นที่) ไม่ชนตารางหลัก:
+### 2. สร้างตารางข่าวสารและกิจกรรมชุมชนเจาะจงพื้นที่จริง (6 สาขา เลย–หนองบัวลำภู)
+ใช้ข้อมูลสาขาจริง (ชื่อสาขา, เบอร์โทร, เวลาเปิด–ปิด, ร้านเพื่อนบ้าน, วัด/โรงเรียน, และปิดวันอาทิตย์สำหรับสาขาหนองด่าน) จาก `phone-shop-content/config/branches.json`:
 
 ```bash
-python3 phone-shop-community/generate_community_plan.py \
+python3 phone-shop-community/generate_hyperlocal_plan.py \
   --year 2027 \
-  --month 2 \
-  --exclude-history phone-shop-community/output/jan2570_community_history.json \
-  --save-history phone-shop-community/output/feb2570_community_history.json \
-  --safe-update-from-day 1 \
-  --out phone-shop-community/output/community_plan_feb2570.xlsx
+  --month 1 \
+  --out phone-shop-community/output/hyperlocal_jan2570.xlsx
 ```
 
-### 3. แก้ชื่อสาขาจริง / ชื่ออำเภอ
-แก้ไขไฟล์ `phone-shop-content/config/branches.json` ที่เดียว แล้วรันทั้ง 2 สคริปต์ใหม่ ชื่อสาขาและพื้นที่จะถูกใส่ลงทั้งตารางคอนเทนต์หลักและตารางชุมชนอัตโนมัติ
+### 3. แก้ข้อมูลสาขา / ร้านเพื่อนบ้าน / เวลาเปิด–ปิด
+แก้ไขไฟล์ `phone-shop-content/config/branches.json` ที่เดียว แล้วรันสคริปต์ใหม่ ชื่อสาขา พิกัด เบอร์โทร และแฮชแท็กจะอัปเดตทั้งตารางคอนเทนต์หลักและตารางชุมชนอัตโนมัติ
 
 ### 4. ตรวจและสร้างตาราง ธันวาคม 2569 (v2) ซ้ำ
 ```bash
