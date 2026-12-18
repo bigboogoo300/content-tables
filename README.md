@@ -24,6 +24,12 @@
     │   ├── safe_update_2026_12_from_d18/ # ชุด writeCells เฉพาะ D:G (18–31 ธ.ค.) ไม่ทับ H:K
     │   └── safe_update_2027_01_from_d1/  # ชุด writeCells เฉพาะ D:G (1–31 ม.ค. 2570)
     └── (สคริปต์เดิมเก็บไว้อ้างอิง: build.py, build_nov.py, newtopics.py, steps.py, fmt.py, nt.json, w0..w5.json)
+└── phone-shop-community/                 # ชุดงานแยก: การตลาดปฏิสัมพันธ์กับชุมชน 6 สาขา (10:00 & 15:00)
+    ├── generate_community_plan.py        # สคริปต์สร้างตารางชุมชน 9 แท็บ (โครงสร้าง A:K เดียวกัน)
+    ├── community_data.py                 # คลังไอเดียชุมชน 6 เสาหลัก + ฮุก + คำถามชวนคอมเมนต์ + ขั้นตอน 5 ข้อ
+    ├── config/
+    │   └── community_special_days.json   # วันพิเศษชุมชน (ปีใหม่, วันเด็ก, วันครู, ฝากร้าน, ก่อนตรุษจีน)
+    └── output/                           # ประวัติกันซ้ำและชุด safe-update รายวัน
 ```
 
 ## การติดตั้งและใช้งาน
@@ -34,7 +40,7 @@
 pip install openpyxl
 ```
 
-### 1. สร้างตารางคอนเทนต์เดือนใหม่ (เช่น กุมภาพันธ์ 2570)
+### 1. สร้างตารางคอนเทนต์หลักเดือนใหม่ (เช่น กุมภาพันธ์ 2570)
 
 1. เพิ่มวันพิเศษของเดือน `2027-02` (เช่น ตรุษจีน 6 ก.พ., วาเลนไทน์ 14 ก.พ.) ใน `phone-shop-content/config/special_days.json`
 2. รันคำสั่งเดียวเพื่อสร้างไฟล์ `.xlsx` ครบ 9 แท็บ (พร้อมกันซ้ำจากเดือน ม.ค. 2570):
@@ -49,10 +55,23 @@ python3 phone-shop-content/generate_plan.py \
   --out phone-shop-content/output/content_plan_feb2570.xlsx
 ```
 
-### 2. แก้ชื่อสาขาจริง / ชื่ออำเภอ
-แก้ไขไฟล์ `phone-shop-content/config/branches.json` แล้วรัน `generate_plan.py` ใหม่ ชื่อสาขาและพื้นที่จะถูกใส่ลงในแท็บสาขา แคปชัน และคำแนะนำอัตโนมัติ
+### 2. สร้างตารางการตลาดปฏิสัมพันธ์กับชุมชน (ชุดงานแยกคู่ขนาน)
+ใช้ไฟล์รายชื่อสาขาเดียวกัน (`phone-shop-content/config/branches.json`) จัดเวลาเป็น `10:00` (รูป/โพล) และ `15:00` (วิดีโอ/ลงพื้นที่) ไม่ชนตารางหลัก:
 
-### 3. ตรวจและสร้างตาราง ธันวาคม 2569 (v2) ซ้ำ
+```bash
+python3 phone-shop-community/generate_community_plan.py \
+  --year 2027 \
+  --month 2 \
+  --exclude-history phone-shop-community/output/jan2570_community_history.json \
+  --save-history phone-shop-community/output/feb2570_community_history.json \
+  --safe-update-from-day 1 \
+  --out phone-shop-community/output/community_plan_feb2570.xlsx
+```
+
+### 3. แก้ชื่อสาขาจริง / ชื่ออำเภอ
+แก้ไขไฟล์ `phone-shop-content/config/branches.json` ที่เดียว แล้วรันทั้ง 2 สคริปต์ใหม่ ชื่อสาขาและพื้นที่จะถูกใส่ลงทั้งตารางคอนเทนต์หลักและตารางชุมชนอัตโนมัติ
+
+### 4. ตรวจและสร้างตาราง ธันวาคม 2569 (v2) ซ้ำ
 ```bash
 python3 phone-shop-content/audit_dec.py
 ```
