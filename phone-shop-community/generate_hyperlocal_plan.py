@@ -142,8 +142,27 @@ def generate_hyperlocal_plan(
             day_rows = []
             used_today_branch = set()
 
+            SOURCE_BY_CAT = [
+                ("อากาศหนาว", "https://www.banmuang.co.th/news/region/501472"),
+                ("ต้นคริสต์มาสภูเรือ", "https://www.dailynews.co.th/news/6397964/"),
+                ("ภูเรือ", "https://www.dailynews.co.th/news/6397964/"),
+                ("หีบอ้อย", "https://www.opsmoac.go.th/news-preview-482991791589"),
+                ("ปีใหม่ 2570", "https://thainews.prd.go.th/thainews/news/view/2538480/?bid=1"),
+                ("วันเด็ก", "https://childrenday.moe.go.th/"),
+                ("วันครู", "https://info.go.th/service-point/94e568ab-2257-40d8-8634-df267a658589/view"),
+                ("กาชาดหนองบัวลำภู", "https://nongbualamphu.prd.go.th/th/content/category/detail/id/9/iid/246983"),
+                ("ดอกฝ้ายบาน", "https://loei.cdd.go.th/th/content/category/detail/id/8/iid/447015"),
+                ("ท่องเที่ยวใกล้สาขา", "https://opt-news.com/news-highlight/25180"),
+            ]
+
             for ev in dated_items:
                 used_today_branch.add(ev["topic"])
+                src_link = next((u for kw, u in SOURCE_BY_CAT if kw in ev["cat"] or kw in ev["topic"]), None)
+                note_parts = []
+                if is_sunday_closed:
+                    note_parts.append("ตั้งเวลาโพสต์ล่วงหน้าวันเสาร์ (สาขาปิดวันอาทิตย์)")
+                if src_link:
+                    note_parts.append(f"แหล่งข่าว: {src_link}")
                 day_rows.append(
                     {
                         "day": d,
@@ -155,7 +174,7 @@ def generate_hyperlocal_plan(
                         "steps": format_hyperlocal_steps(ev, branch, is_sunday_closed),
                         "group": ev["group"],
                         "status": "ยังไม่ทำ",
-                        "note": "ตั้งเวลาโพสต์ล่วงหน้าวันเสาร์ (สาขาปิดวันอาทิตย์)" if is_sunday_closed else None,
+                        "note": " | ".join(note_parts) if note_parts else None,
                     }
                 )
 
@@ -344,15 +363,18 @@ def write_hyperlocal_workbook(
 
     r += 1
     ws.merge_cells(f"A{r}:G{r}")
-    put_row(r, ["2) ปฏิทินข่าวสารและอีเวนต์จริงระดับจังหวัด/อำเภอ (ธ.ค. 2569 – ม.ค. 2570) ที่ใส่ลงตารางให้แล้ว"], f_sec, fill_sec, 24)
+    put_row(r, ["2) ปฏิทินข่าวสารและอีเวนต์จริงระดับจังหวัด/อำเภอ (ธ.ค. 2569 – ม.ค. 2570) พร้อมลิงก์แหล่งข้อมูลให้เข้าไปอ่านต่อได้"], f_sec, fill_sec, 24)
     r += 1
-    put_row(r, ["ช่วงวันที่", "ข่าวสาร / อีเวนต์จริงในพื้นที่", "สาขาที่เกี่ยวข้อง", "แนวทางคอนเทนต์ชุมชนที่วางให้ในตาราง"], f_hdr, fill_hdr, 24)
-    ws.merge_cells(f"D{r}:G{r}")
+    put_row(r, ["ช่วงวันที่", "ข่าวสาร / อีเวนต์จริงในพื้นที่", "สาขาที่เกี่ยวข้อง", "แนวทางคอนเทนต์ชุมชนที่วางให้ในตาราง", "", "ลิงก์เว็บแหล่งข้อมูลอ้างอิง", ""], f_hdr, fill_hdr, 24)
+    ws.merge_cells(f"D{r}:E{r}")
+    ws.merge_cells(f"F{r}:G{r}")
     r += 1
-    for period, ev_name, scope, angle in REGIONAL_EVENTS_RADAR:
-        ws.merge_cells(f"D{r}:G{r}")
-        put_row(r, [period, ev_name, scope, angle], height=38)
+    for period, ev_name, scope, angle, src_urls in REGIONAL_EVENTS_RADAR:
+        ws.merge_cells(f"D{r}:E{r}")
+        ws.merge_cells(f"F{r}:G{r}")
+        put_row(r, [period, ev_name, scope, angle, "", src_urls, ""], height=56)
         ws.cell(row=r, column=1).font = f_bold
+        ws.cell(row=r, column=6).font = Font(name=FONT_NAME, size=9, color="1155CC", underline="single")
         r += 1
 
     r += 1
