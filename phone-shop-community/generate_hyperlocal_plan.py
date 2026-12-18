@@ -365,14 +365,14 @@ def write_hyperlocal_workbook(
     ws.merge_cells(f"A{r}:G{r}")
     put_row(r, ["2) ปฏิทินข่าวสารและอีเวนต์จริงระดับจังหวัด/อำเภอ (ธ.ค. 2569 – ม.ค. 2570) พร้อมลิงก์แหล่งข้อมูลให้เข้าไปอ่านต่อได้"], f_sec, fill_sec, 24)
     r += 1
-    put_row(r, ["ช่วงวันที่", "ข่าวสาร / อีเวนต์จริงในพื้นที่", "สาขาที่เกี่ยวข้อง", "แนวทางคอนเทนต์ชุมชนที่วางให้ในตาราง", "", "ลิงก์เว็บแหล่งข้อมูลอ้างอิง", ""], f_hdr, fill_hdr, 24)
+    put_row(r, ["ช่วงวันที่", "ข่าวสาร / อีเวนต์จริงในพื้นที่", "สาขาที่เกี่ยวข้อง", "แนวทางคอนเทนต์ชุมชนที่วางให้ในตาราง", None, "ลิงก์เว็บแหล่งข้อมูลอ้างอิง", None], f_hdr, fill_hdr, 24)
     ws.merge_cells(f"D{r}:E{r}")
     ws.merge_cells(f"F{r}:G{r}")
     r += 1
     for period, ev_name, scope, angle, src_urls in REGIONAL_EVENTS_RADAR:
+        put_row(r, [period, ev_name, scope, angle, None, src_urls, None], height=56)
         ws.merge_cells(f"D{r}:E{r}")
         ws.merge_cells(f"F{r}:G{r}")
-        put_row(r, [period, ev_name, scope, angle, "", src_urls, ""], height=56)
         ws.cell(row=r, column=1).font = f_bold
         ws.cell(row=r, column=6).font = Font(name=FONT_NAME, size=9, color="1155CC", underline="single")
         r += 1
