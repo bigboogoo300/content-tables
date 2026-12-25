@@ -19,6 +19,13 @@ C = Alignment(horizontal="center", vertical="center", wrap_text=True)
 L = Alignment(horizontal="left", vertical="center", wrap_text=True)
 ALT = "F7F9FC"
 
+# Quick-jump link between tabs, placed in L1 (outside the printed A:K area)
+def jump(ws, formula):
+    c = ws["L1"]; c.value = formula
+    c.font = F(10, True, "0369A1"); c.fill = fill("E0F2FE"); c.alignment = C
+    c.border = BORDER
+    ws.column_dimensions["L"].width = 26
+
 def title(ws, rng, text, sub, subrng):
     ws.merge_cells(rng); ws.merge_cells(subrng)
     a = ws[rng.split(":")[0]]; a.value = text; a.font = F(15, True, "FFFFFF"); a.fill = fill(NAVY); a.alignment = C
@@ -52,7 +59,7 @@ guide = [
     ("แท็บ 1  บันทึกรายการไม่ลงเบอร์", "กรอก 1 แถวต่อ 1 บิล/เครื่องที่ขายไปแล้วแต่ไม่ลงเบอร์โทร (วันที่ขาย, สาขา, ชื่อพนักงานผู้ขาย, เลขที่บิล, รุ่นเครื่อง, ประเภทการขาย, ลักษณะที่ขาด, สถานะแก้ไข) — เป็นข้อมูลต้นทางของทุกแท็บ"),
     ("วิธีตรวจประจำวัน", "เปิดบิล/รายการขายของแต่ละสาขา ถ้าพบบิลที่ไม่มีเบอร์โทรลูกค้า ให้เพิ่ม 1 แถวในแท็บ 1 แล้วอัปเดต “สถานะแก้ไข” เมื่อตามเก็บเบอร์ได้"),
     ("ชื่อพนักงาน", "สะกดชื่อพนักงานให้เหมือนกันทุกครั้ง (เช่น ใช้ชื่อเล่นเดียวกัน) เพราะแท็บ 3 นับยอดรายคนจากชื่อที่ตรงกันทุกตัวอักษร"),
-    ("แท็บ 2  เช็ครายวัน 6 สาขา", "ตารางแบบเช็กชื่อ นับจำนวนเคสอัตโนมัติรายวันของแต่ละสาขา: 0 = ไม่พบเคส (เขียวอ่อน) | 1 = เหลือง | 2 ขึ้นไป = แดง | “ปิด” = หนองด่านวันอาทิตย์ (6, 13, 20, 27 ธ.ค.) — คอลัมน์หมายเหตุใช้จดผลตรวจของหัวหน้า"),
+    ("แท็บ 2  เช็ครายวัน 6 สาขา", "ตารางแบบเช็กชื่อ นับจำนวนเคสอัตโนมัติรายวันของแต่ละสาขา: หากยังไม่ได้ลงหรือไม่มีเคสจะแสดง “ไม่มี” (เขียวอ่อน) | 1 = เหลือง | 2 ขึ้นไป = แดง | “ปิด” = หนองด่านวันอาทิตย์ (6, 13, 20, 27 ธ.ค.) — คอลัมน์หมายเหตุใช้จดผลตรวจของหัวหน้า"),
     ("แท็บ 3  สรุปรายพนักงาน-สาขา", "สรุปยอดรายสาขาทั้งเดือน, แยก 5 สัปดาห์ และสรุปรายพนักงาน (พิมพ์ชื่อพนักงานในคอลัมน์ A ของตารางที่ 3 เพื่อดูยอดรายคน)"),
     ("สีสถานะแก้ไข", "แดง = ยังไม่แก้  |  เขียว = ตามเก็บเบอร์แล้ว  |  เหลือง = ติดต่อลูกค้าไม่ได้  |  เทา = ยกเว้น/หมายเหตุ"),
     ("ใช้ต่อเดือนถัดไป", "ทำสำเนาไฟล์ แล้วเปลี่ยนเดือนในหัวตารางและวันที่ในแท็บ 2 จากนั้นล้างข้อมูลที่กรอกในแท็บ 1 (อย่าลบแถวหรือสูตร)"),
@@ -115,7 +122,7 @@ setup(ws4, 1, "A1:F26")
 
 # ---------------- Tab 1 ----------------
 title(ws1, "A1:K1", "บันทึกเคสขายเครื่องไม่ลงเบอร์โทรศัพท์ลูกค้า — นัท-โมบาย 6 สาขา (ธันวาคม 2569)",
-      "กรอก 1 แถวต่อ 1 บิล/เครื่องที่ขายไปแล้วแต่ไม่ลงเบอร์โทรศัพท์  |  สะกดชื่อพนักงานให้เหมือนกันทุกครั้ง  |  ยอดสรุปรายวัน/รายสาขา/รายพนักงานอัตโนมัติ", "A2:K2")
+      'ดับเบิลคลิกช่อง "วันที่ขาย" เพื่อเปิดปฏิทินเลือกวัน (ต้องใส่ทั้งวันที่ขาย + สาขา ยอดจึงขึ้นหน้าเช็ครายวัน 6 สาขา)  |  สะกดชื่อพนักงานให้เหมือนกันทุกครั้ง', "A2:K2")
 h1 = ["ลำดับ", "วันที่ขาย", "สาขา", "ชื่อพนักงานผู้ขาย", "เลขที่บิล / อ้างอิง", "รุ่นเครื่องที่ขาย", "ประเภทการขาย", "ลักษณะที่ขาด", "สถานะแก้ไข", "วันที่ตามแก้ครบ", "หมายเหตุหัวหน้า"]
 for j, h in enumerate(h1): hdr(ws1.cell(3, j + 1), h)
 ws1.row_dimensions[3].height = 32
@@ -137,6 +144,7 @@ def dv_list(ref, sq):
 dv = DataValidation(type="date", operator="between", formula1="DATE(2026,12,1)", formula2="DATE(2026,12,31)",
                     allow_blank=True, errorStyle="information", showErrorMessage=True,
                     errorTitle="วันที่นอกเดือนธันวาคม 2569", error="ปกติควรเป็นวันที่ในเดือนธันวาคม 2569 (1–31 ธ.ค.) ต้องการใช้วันที่นี้ต่อหรือไม่?")
+dv.promptTitle = "วันที่ขาย"; dv.prompt = "ดับเบิลคลิกเพื่อเปิดปฏิทินเลือกวันที่ขาย (ค.ศ. เช่น 01/12/2026)"; dv.showInputMessage = True
 dv.add(f"B4:B{N}"); ws1.add_data_validation(dv)
 d2 = DataValidation(type="date", operator="greaterThanOrEqual", formula1="DATE(2026,12,1)", allow_blank=True, errorStyle="information", showErrorMessage=False)
 d2.add(f"J4:J{N}"); ws1.add_data_validation(d2)
@@ -154,11 +162,12 @@ ws1.freeze_panes = "A4"
 ws1.auto_filter.ref = f"A3:K{N}"
 ws1.print_title_rows = "1:3"
 for col, w in zip("ABCDEFGHIJK", [7, 13, 14, 20, 17, 22, 16, 19, 18, 14, 30]): ws1.column_dimensions[col].width = w
+jump(ws1, f'=HYPERLINK("#\'{T2}\'!A1","ไปหน้าเช็ครายวัน 6 สาขา →")')
 setup(ws1, 0, f"A1:K{N}")
 
 # ---------------- Tab 2 ----------------
 title(ws2, "A1:K1", "ตารางเช็กรายวัน: จำนวนเคสขายเครื่องไม่ลงเบอร์โทร — ธันวาคม 2569",
-      'นับอัตโนมัติจากแท็บ "บันทึกรายการไม่ลงเบอร์" (0 = ไม่พบเคสพลาด | 1 = เหลือง | 2 ขึ้นไป = แดง) | หนองด่านปิดวันอาทิตย์', "A2:K2")
+      'นับอัตโนมัติจากแท็บ "บันทึกรายการไม่ลงเบอร์" (ไม่พบเคส/ยังไม่ได้ลง = "ไม่มี" สีเขียว | 1 = เหลือง | 2 ขึ้นไป = แดง) | หนองด่านปิดวันอาทิตย์', "A2:K2")
 hdr(ws2["A3"], "วัน"); hdr(ws2["B3"], "วันที่")
 for j, b in enumerate(BRANCHES):
     hdr(ws2.cell(3, 3 + j), b + ("\n(ปิด อา.)" if b == "หนองด่าน" else ""), BCOL[b], "1F2937", 11)
@@ -174,19 +183,21 @@ for d in range(1, 32):
     for j, b in enumerate(BRANCHES):
         cnt = f'COUNTIFS({Q}$B$4:$B${N},$B{r},{Q}$C$4:$C${N},"{b}")'
         cell = ws2.cell(r, 3 + j)
-        cell.value = f'=IF({cnt}>0,{cnt},"ปิด")' if (b == "หนองด่าน" and sun) else f"={cnt}"
+        cell.value = f'=IF({cnt}>0,{cnt},"ปิด")' if (b == "หนองด่าน" and sun) else f'=IF({cnt}=0,"ไม่มี",{cnt})'
         cell.font = F(10)
-    ws2.cell(r, 9).value = f"=SUM(C{r}:H{r})"; ws2.cell(r, 9).font = F(10, True)
-    ws2.cell(r, 10).value = f'=COUNTIFS({Q}$B$4:$B${N},$B{r},{Q}$I$4:$I${N},"ยังไม่แก้")'; ws2.cell(r, 10).font = F(10, True)
+    ws2.cell(r, 9).value = f'=IF(SUM(C{r}:H{r})=0,"ไม่มี",SUM(C{r}:H{r}))'; ws2.cell(r, 9).font = F(10, True)
+    unf = f'COUNTIFS({Q}$B$4:$B${N},$B{r},{Q}$I$4:$I${N},"ยังไม่แก้")'
+    ws2.cell(r, 10).value = f'=IF({unf}=0,"ไม่มี",{unf})'; ws2.cell(r, 10).font = F(10, True)
     for j in range(1, 12):
         cell = ws2.cell(r, j); cell.border = BORDER; cell.alignment = C; cell.fill = fill(bg)
     ws2.cell(r, 11).alignment = L
 rng = "C4:H34"
 ws2.conditional_formatting.add(rng, FormulaRule(formula=['C4="ปิด"'], fill=fill("E5E7EB"), font=F(10, False, "6B7280")))
-ws2.conditional_formatting.add(rng, FormulaRule(formula=["AND(ISNUMBER(C4),C4=0)"], fill=fill("F0FDF4"), font=F(10, False, "6B7280")))
+ws2.conditional_formatting.add(rng, FormulaRule(formula=['OR(C4="ไม่มี",AND(ISNUMBER(C4),C4=0))'], fill=fill("F0FDF4"), font=F(10, False, "156434")))
 ws2.conditional_formatting.add(rng, FormulaRule(formula=["AND(ISNUMBER(C4),C4=1)"], fill=fill("FEF3C7"), font=F(10, True, "92400E")))
 ws2.conditional_formatting.add(rng, FormulaRule(formula=["AND(ISNUMBER(C4),C4>=2)"], fill=fill("FEE2E2"), font=F(10, True, "991B1B")))
 ws2.conditional_formatting.add("I4:J34", FormulaRule(formula=["AND(ISNUMBER(I4),I4>=1)"], font=F(10, True, "991B1B")))
+ws2.conditional_formatting.add("I4:J34", FormulaRule(formula=['I4="ไม่มี"'], fill=fill("F0FDF4"), font=F(10, False, "156434")))
 
 foot = [(35, "รวมเคสทั้งเดือน"), (36, "จำนวนวันที่พบเคส (≥1)"), (37, "เคสที่ยังไม่แก้"), (38, "เคสที่ตามเก็บเบอร์แล้ว")]
 for rr, lab in foot:
@@ -206,11 +217,12 @@ ws2["I35"] = "=SUM(I4:I34)"; ws2["J35"] = "=SUM(J4:J34)"
 ws2["I36"] = '=COUNTIF(I4:I34,">0")'
 ws2["I37"] = "=SUM(C37:H37)"; ws2["I38"] = "=SUM(C38:H38)"
 ws2.merge_cells("A40:K40")
-c = ws2["A40"]; c.value = "สี:  เขียวอ่อน = 0 ไม่พบเคส   |   เหลือง = 1 เคส   |   แดง = 2 เคสขึ้นไป   |   เทา “ปิด” = หนองด่านวันอาทิตย์   |   ตัวเลขในตารางนับจากแท็บ 1 อัตโนมัติ ไม่ต้องพิมพ์เอง"
+c = ws2["A40"]; c.value = "สี:  เขียวอ่อน = ไม่มี (ไม่พบเคส/ยังไม่ได้ลง)   |   เหลือง = 1 เคส   |   แดง = 2 เคสขึ้นไป   |   เทา “ปิด” = หนองด่านวันอาทิตย์   |   ค่าในตารางคำนวณจากแท็บ 1 อัตโนมัติ ไม่ต้องพิมพ์เอง"
 c.font = F(9, False, "4B5563"); c.fill = fill("F3F4F6"); c.alignment = C
 ws2.row_dimensions[40].height = 20
 ws2.freeze_panes = "C4"
 for col, w in zip("ABCDEFGHIJK", [6, 13, 13, 13, 13, 13, 13, 13, 10, 11, 30]): ws2.column_dimensions[col].width = w
+jump(ws2, f'=HYPERLINK("#\'{T1}\'!A1","← ไปหน้าบันทึกรายการ")')
 setup(ws2, 1, "A1:K40")
 
 # ---------------- Tab 3 ----------------
